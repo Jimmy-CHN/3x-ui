@@ -1,0 +1,63 @@
+# 二进制文件 - 存储在 Releases 中
+*.exe
+*.dll
+*.so
+*.dylib
+
+# 编译输出
+*.o
+*.a
+*.exe
+*.out
+*.app
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.swp
+*.bak
+*~
+
+# IDE
+.idea/
+.vscode/
+*.sublime-*
+
+# 压缩包
+*.zip
+*.tar.gz
+*.tar
+*.rar
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# 临时目录
+temp/
+tmp/
+
+# 证书文件（不应该提交）
+*.pem
+*.crt
+*.key
+!bin/*.pem
+!bin/*.crt
+!bin/*.key
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 数据库文件（运行时生成）
+*.db
+*.sqlite

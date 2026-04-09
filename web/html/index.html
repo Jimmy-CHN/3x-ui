@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jimmy 专属面板</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #818cf8;
+      --accent: #a855f7;
+      --bg: #080812;
+      --surface: #0f0f1e;
+      --surface2: #161628;
+      --surface3: #1e1e35;
+      --border: rgba(99,102,241,0.18);
+      --border2: rgba(255,255,255,0.06);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #06b6d4;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ========= 侧边栏 ========= */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform 0.3s;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+      flex-shrink: 0;
+    }
+    .logo-text { font-size: 16px; font-weight: 700; color: var(--text); }
+    .logo-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 8px 8px 6px;
+      margin-top: 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(99,102,241,0.1); color: var(--primary-light); }
+    .nav-item.active { background: rgba(99,102,241,0.18); color: var(--primary-light); }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 12px;
+      width: 3px; height: 20px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .nav-item .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--primary);
+      color: white;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .nav-badge.danger { background: var(--danger); }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid var(--border2);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 600; }
+    .user-role { font-size: 11px; color: var(--text-muted); }
+    .logout-btn {
+      margin-left: auto;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 18px;
+      transition: color 0.2s;
+    }
+    .logout-btn:hover { color: var(--danger); }
+
+    /* ========= 主内容区 ========= */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+      position: sticky; top: 0;
+      z-index: 50;
+    }
+    .page-title { font-size: 17px; font-weight: 700; flex: 1; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .topbar-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .topbar-btn:hover { border-color: var(--primary); color: var(--primary-light); }
+    .topbar-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    .topbar-btn.primary:hover { background: var(--primary-dark); }
+
+    /* 内容区域 */
+    .content {
+      flex: 1;
+      padding: 24px;
+    }
+
+    /* 页面标签 */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ========= 仪表盘 ========= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      opacity: 0.06;
+    }
+    .stat-card.indigo::after { background: #6366f1; }
+    .stat-card.purple::after { background: #a855f7; }
+    .stat-card.cyan::after { background: #06b6d4; }
+    .stat-card.green::after { background: #10b981; }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--text); }
+    .stat-unit { font-size: 13px; color: var(--text-muted); font-weight: 400; margin-left: 4px; }
+    .stat-icon {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 28px;
+      opacity: 0.6;
+    }
+    .stat-trend { font-size: 12px; margin-top: 8px; }
+    .stat-trend.up { color: var(--success); }
+    .stat-trend.down { color: var(--danger); }
+
+    /* 图表区 */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-title-sm { font-size: 14px; font-weight: 600; }
+    .card-extra { font-size: 12px; color: var(--text-muted); cursor: pointer; }
+    .card-extra:hover { color: var(--primary-light); }
+
+    /* 迷你图表 */
+    .chart-wrap { position: relative; width: 100%; height: 140px; }
+
+    /* 协议分布饼图 */
+    .protocol-list { display: flex; flex-direction: column; gap: 10px; }
+    .protocol-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .protocol-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .protocol-name { font-size: 13px; flex: 1; }
+    .protocol-bar-wrap { flex: 2; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+    .protocol-bar { height: 100%; border-radius: 3px; transition: width 1s ease; }
+    .protocol-pct { font-size: 12px; color: var(--text-muted); width: 36px; text-align: right; }
+
+    /* ========= 入站列表 ========= */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary-light); }
+    .btn.btn-primary { background: var(--primary); border-color: var(--primary); color: white; }
+    .btn.btn-primary:hover { background: var(--primary-dark); }
+    .btn.btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+    .btn.btn-danger { border-color: rgba(239,68,68,0.3); color: var(--danger); }
+    .btn.btn-danger:hover { background: rgba(239,68,68,0.1); border-color: var(--danger); }
+    .btn.btn-success { border-color: rgba(16,185,129,0.3); color: var(--success); }
+    .btn.btn-success:hover { background: rgba(16,185,129,0.1); border-color: var(--success); }
+
+    /* 搜索栏 */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .search-input {
+      flex: 1;
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 9px 14px 9px 38px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+      position: relative;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-wrap { position: relative; flex: 1; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 15px; pointer-events: none; }
+
+    /* 表格 */
+    .table-wrap {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border2); }
+    th {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: left;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 13px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(99,102,241,0.04); }
+
+    /* 状态徽章 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.running { background: rgba(16,185,129,0.15); color: var(--success); }
+    .badge.stopped { background: rgba(239,68,68,0.15); color: var(--danger); }
+    .badge.warning { background: rgba(245,158,11,0.15); color: var(--warning); }
+
+    /* 协议标签 */
+    .proto-tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .proto-vmess   { background: rgba(99,102,241,0.2);  color: #818cf8; }
+    .proto-vless   { background: rgba(168,85,247,0.2);  color: #c084fc; }
+    .proto-trojan  { background: rgba(245,158,11,0.2);  color: #fbbf24; }
+    .proto-ss      { background: rgba(6,182,212,0.2);   color: #22d3ee; }
+    .proto-wg      { background: rgba(16,185,129,0.2);  color: #34d399; }
+    .proto-hysteria{ background: rgba(239,68,68,0.2);   color: #f87171; }
+
+    /* 流量条 */
+    .traffic-bar-wrap { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+    .traffic-bar { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+    /* 操作按钮组 */
+    .action-group { display: flex; gap: 6px; align-items: center; }
+
+    /* 开关 */
+    .toggle-sw {
+      position: relative;
+      width: 36px; height: 20px;
+      cursor: pointer;
+    }
+    .toggle-sw input { display: none; }
+    .toggle-sw .track {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+    .toggle-sw input:checked + .track { background: var(--primary); }
+    .toggle-sw .thumb {
+      position: absolute;
+      width: 14px; height: 14px;
+      background: white;
+      border-radius: 50%;
+      top: 3px; left: 3px;
+      transition: transform 0.2s;
+    }
+    .toggle-sw input:checked ~ .thumb { transform: translateX(16px); }
+
+    /* ========= 用户管理 ========= */
+    .user-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .user-card {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 20px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .user-card:hover { border-color: rgba(99,102,241,0.3); transform: translateY(-2px); }
+    .user-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .user-avatar {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .user-card-name { font-size: 15px; font-weight: 600; }
+    .user-card-email { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .user-card-meta { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--text-muted); }
+    .user-meta-row { display: flex; justify-content: space-between; align-items: center; }
+    .user-meta-val { color: var(--text); font-weight: 500; }
+    .user-card-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+    /* ========= 系统监控 ========= */
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .gauge-val { font-size: 32px; font-weight: 700; margin-top: 8px; }
+    .gauge-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .sys-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .sys-info-item {
+      background: var(--surface3);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .sys-info-val { font-size: 20px; font-weight: 700; color: var(--text); }
+    .sys-info-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ========= 设置页面 ========= */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .settings-section {
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .settings-section.full { grid-column: 1 / -1; }
+    .settings-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .settings-title .icon { font-size: 18px; }
+    .form-row { margin-bottom: 14px; }
+    .form-lbl { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; display: block; }
+    .form-ctrl {
+      width: 100%;
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-ctrl:focus { border-color: var(--primary); }
+    .form-ctrl select { appearance: none; }
+    select.form-ctrl {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2394a3b8' d='M4.5 6l3.5 4 3.5-4H4.5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding-right: 28px;
+      cursor: pointer;
+      appearance: none;
+    }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border2); }
+    .switch-row:last-child { border-bottom: none; }
+    .switch-info .switch-name { font-size: 13px; font-weight: 500; }
+    .switch-info .switch-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ========= 模态框 ========= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn {
+      from { transform: scale(0.95) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-close { cursor: pointer; color: var(--text-dim); font-size: 22px; transition: color 0.2s; }
+    .modal-close:hover { color: var(--danger); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+    /* 通知 */
+    .notif {
+      position: fixed;
+      top: 20px; right: 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 13px;
+      display: flex; align-items: center; gap: 8px;
+      z-index: 9999;
+      animation: notifIn 0.3s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      transform: translateX(0);
+      transition: all 0.3s;
+    }
+    @keyframes notifIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .notif.success { border-color: rgba(16,185,129,0.4); }
+    .notif.error   { border-color: rgba(239,68,68,0.4);  }
+
+    /* 空状态 */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-text { font-size: 14px; }
+
+    /* 分页 */
+    .pagination { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 16px; }
+    .page-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border2); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .page-btn:hover, .page-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* 响应式 */
+    @media (max-width: 1200px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); --sidebar-w: 240px; }
+      .main { margin-left: 0; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .monitor-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.3); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.5); }
+  </style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🛡️</div>
+    <div>
+      <div class="logo-text">Jimmy Panel</div>
+      <div class="logo-sub">专属协议管理系统</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">概览</div>
+    <div class="nav-item active" onclick="switchPage('dashboard',this)">
+      <span class="nav-icon">📊</span>
+      系统仪表盘
+    </div>
+
+    <div class="nav-section-title">协议管理</div>
+    <div class="nav-item" onclick="switchPage('inbounds',this)">
+      <span class="nav-icon">🔗</span>
+      入站节点
+      <span class="nav-badge" id="inboundBadge">5</span>
+    </div>
+    <div class="nav-item" onclick="switchPage('outbounds',this)">
+      <span class="nav-icon">🚀</span>
+      出站配置
+    </div>
+
+    <div class="nav-section-title">访问控制</div>
+    <div class="nav-item" onclick="switchPage('users',this)">
+      <span class="nav-icon">👥</span>
+      客户管理
+      <span class="nav-badge" id="userBadge">8</span>
+    </div>
+    <div class="nav-item" onclick="switchPage('traffic',this)">
+      <span class="nav-icon">📈</span>
+      流量统计
+    </div>
+
+    <div class="nav-section-title">运维</div>
+    <div class="nav-item" onclick="switchPage('monitor',this)">
+      <span class="nav-icon">🖥️</span>
+      系统监控
+    </div>
+    <div class="nav-item" onclick="switchPage('logs',this)">
+      <span class="nav-icon">📋</span>
+      系统日志
+    </div>
+    <div class="nav-item" onclick="switchPage('settings',this)">
+      <span class="nav-icon">⚙️</span>
+      面板设置
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="avatar">J</div>
+      <div>
+        <div class="user-name">Jimmy</div>
+        <div class="user-role">超级管理员</div>
+      </div>
+      <div class="logout-btn" onclick="logout()" title="退出登录">🚪</div>
+    </div>
+  </div>
+</aside>
+
+<!-- 主内容 -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">📊 系统仪表盘</div>
+    <div class="topbar-actions">
+      <button class="topbar-btn" onclick="refreshData()">🔄 刷新</button>
+      <button class="topbar-btn primary" onclick="openModal('addInbound')">➕ 添加节点</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== 仪表盘页面 ===== -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card indigo">
+          <div class="stat-label">活跃节点</div>
+          <div class="stat-value" id="st-nodes">5<span class="stat-unit">个</span></div>
+          <div class="stat-icon">🔗</div>
+          <div class="stat-trend up">↑ 较昨日 +1</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">在线用户</div>
+          <div class="stat-value" id="st-users">8<span class="stat-unit">人</span></div>
+          <div class="stat-icon">👥</div>
+          <div class="stat-trend up">↑ 当前活跃 3</div>
+        </div>
+        <div class="stat-card cyan">
+          <div class="stat-label">今日流量</div>
+          <div class="stat-value" id="st-traffic">12.6<span class="stat-unit">GB</span></div>
+          <div class="stat-icon">📡</div>
+          <div class="stat-trend up">↑ 上行 3.2G / 下行 9.4G</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">系统运行</div>
+          <div class="stat-value" id="st-uptime">32<span class="stat-unit">天</span></div>
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-trend up">✅ Xray 运行正常</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- 流量图表 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-sm">📈 流量趋势（近7天）</div>
+            <div class="card-extra">查看详情 →</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trafficChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 协议分布 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-sm">🔀 协议分布</div>
+            <div class="card-extra">共 5 个节点</div>
+          </div>
+          <div class="protocol-list" id="protocolList">
+            <!-- 动态生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 快速预览入站表 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-sm">🔗 入站节点概览</div>
+          <div class="card-extra" onclick="switchPage('inbounds',null)">查看全部 →</div>
+        </div>
+        <div class="table-wrap" style="border:none;background:transparent;">
+          <table>
+            <thead>
+              <tr>
+                <th>节点名称</th>
+                <th>协议</th>
+                <th>端口</th>
+                <th>状态</th>
+                <th>流量使用</th>
+                <th>过期时间</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardInboundTbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 入站节点页面 ===== -->
+    <div id="page-inbounds" class="page">
+      <div class="section-header">
+        <div class="section-title">🔗 入站节点管理</div>
+        <button class="btn btn-primary" onclick="openModal('addInbound')">➕ 添加入站</button>
+      </div>
+
+      <div class="search-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" placeholder="搜索节点名称、协议、端口..." oninput="filterInbounds(this.value)">
+        </div>
+        <select class="form-ctrl" style="width:140px;" onchange="filterInboundProto(this.value)">
+          <option value="">全部协议</option>
+          <option value="vmess">VMess</option>
+          <option value="vless">VLESS</option>
+          <option value="trojan">Trojan</option>
+          <option value="shadowsocks">ShadowSocks</option>
+          <option value="wireguard">WireGuard</option>
+          <option value="hysteria2">Hysteria2</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>节点名称</th>
+                <th>协议</th>
+                <th>端口</th>
+                <th>状态</th>
+                <th>客户端数</th>
+                <th>总流量</th>
+                <th>到期时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="inboundTbl"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pagination" id="inboundPagination"></div>
+    </div>
+
+    <!-- ===== 出站配置页面 ===== -->
+    <div id="page-outbounds" class="page">
+      <div class="section-header">
+        <div class="section-title">🚀 出站配置</div>
+        <button class="btn btn-primary" onclick="showNotif('出站配置已保存','success')">💾 保存配置</button>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-section full">
+          <div class="settings-title"><span class="icon">🛣️</span>路由规则配置</div>
+          <div class="form-row">
+            <label class="form-lbl">默认出站</label>
+            <select class="form-ctrl">
+              <option>直连 (Direct)</option>
+              <option>代理 (Proxy)</option>
+              <option>屏蔽 (Block)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">绕过大陆 IP</label>
+            <select class="form-ctrl">
+              <option>启用</option>
+              <option>禁用</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">DNS 服务器</label>
+            <input class="form-ctrl" type="text" value="8.8.8.8, 1.1.1.1, 223.5.5.5">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">自定义路由规则（每行一条）</label>
+            <textarea class="form-ctrl" rows="6" style="resize:vertical;">domain:geosite:cn -> direct
+domain:geosite:category-ads -> block
+ip:geoip:cn -> direct
+ip:geoip:private -> direct</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 客户管理页面 ===== -->
+    <div id="page-users" class="page">
+      <div class="section-header">
+        <div class="section-title">👥 客户管理</div>
+        <button class="btn btn-primary" onclick="openModal('addUser')">➕ 添加客户</button>
+      </div>
+
+      <div class="search-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" placeholder="搜索客户邮箱、备注...">
+        </div>
+        <button class="btn">📤 导出</button>
+        <button class="btn">📥 导入</button>
+      </div>
+
+      <div class="user-grid" id="userGrid"></div>
+    </div>
+
+    <!-- ===== 流量统计页面 ===== -->
+    <div id="page-traffic" class="page">
+      <div class="section-header">
+        <div class="section-title">📈 流量统计</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="setTrafficRange('today')" id="tr-today">今日</button>
+          <button class="btn active" onclick="setTrafficRange('7d')" id="tr-7d">7天</button>
+          <button class="btn" onclick="setTrafficRange('30d')" id="tr-30d">30天</button>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="margin-bottom:16px;">
+        <div class="stat-card indigo">
+          <div class="stat-label">总上行流量</div>
+          <div class="stat-value">48.2<span class="stat-unit">GB</span></div>
+          <div class="stat-icon">⬆️</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">总下行流量</div>
+          <div class="stat-value">187.6<span class="stat-unit">GB</span></div>
+          <div class="stat-icon">⬇️</div>
+        </div>
+        <div class="stat-card cyan">
+          <div class="stat-label">总计流量</div>
+          <div class="stat-value">235.8<span class="stat-unit">GB</span></div>
+          <div class="stat-icon">📊</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">峰值速率</div>
+          <div class="stat-value">142<span class="stat-unit">Mbps</span></div>
+          <div class="stat-icon">⚡</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-sm">📊 流量趋势图</div>
+        </div>
+        <div class="chart-wrap" style="height:220px;">
+          <canvas id="trafficDetailChart"></canvas>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;" class="card">
+        <div class="card-header">
+          <div class="card-title-sm">🏆 用户流量排行</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>客户</th>
+              <th>上行</th>
+              <th>下行</th>
+              <th>合计</th>
+              <th>占比</th>
+            </tr>
+          </thead>
+          <tbody id="trafficRankTbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== 系统监控页面 ===== -->
+    <div id="page-monitor" class="page">
+      <div class="section-header">
+        <div class="section-title">🖥️ 系统监控</div>
+        <button class="btn" onclick="refreshMonitor()">🔄 刷新</button>
+      </div>
+
+      <div class="monitor-grid">
+        <div class="card">
+          <div class="card-header"><div class="card-title-sm">⚡ CPU 使用率</div></div>
+          <div class="gauge-wrap">
+            <canvas id="cpuGauge" width="180" height="100"></canvas>
+            <div class="gauge-val" id="cpuVal">32%</div>
+            <div class="gauge-label">4核 / 8线程 · 3.6GHz</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title-sm">💾 内存使用率</div></div>
+          <div class="gauge-wrap">
+            <canvas id="memGauge" width="180" height="100"></canvas>
+            <div class="gauge-val" id="memVal">58%</div>
+            <div class="gauge-label">7.5G / 16G</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sys-info-grid" style="margin-bottom:16px;">
+        <div class="sys-info-item">
+          <div class="sys-info-val">32天 4时</div>
+          <div class="sys-info-label">系统运行时长</div>
+        </div>
+        <div class="sys-info-item">
+          <div class="sys-info-val">Ubuntu 22.04</div>
+          <div class="sys-info-label">操作系统</div>
+        </div>
+        <div class="sys-info-item">
+          <div class="sys-info-val">v2.8.11</div>
+          <div class="sys-info-label">3x-ui 版本</div>
+        </div>
+        <div class="sys-info-item">
+          <div class="sys-info-val">v24.11.2</div>
+          <div class="sys-info-label">Xray 核心版本</div>
+        </div>
+        <div class="sys-info-item">
+          <div class="sys-info-val" id="disk-val">42%</div>
+          <div class="sys-info-label">磁盘使用 (210G/500G)</div>
+        </div>
+        <div class="sys-info-item">
+          <div class="sys-info-val">✅ 运行中</div>
+          <div class="sys-info-label">Xray 服务状态</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-sm">📡 实时网络速率</div>
+          <div class="card-extra" id="netRate">⬆️ 12.4 MB/s  ⬇️ 38.7 MB/s</div>
+        </div>
+        <div class="chart-wrap" style="height:160px;">
+          <canvas id="netChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 系统日志页面 ===== -->
+    <div id="page-logs" class="page">
+      <div class="section-header">
+        <div class="section-title">📋 系统日志</div>
+        <div style="display:flex;gap:8px;">
+          <select class="form-ctrl" style="width:120px;">
+            <option>全部</option>
+            <option>访问日志</option>
+            <option>错误日志</option>
+            <option>DNS 日志</option>
+          </select>
+          <button class="btn btn-danger">🗑️ 清空日志</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="logBox" style="background:#050510;border-radius:10px;padding:16px;font-family:'Consolas','Courier New',monospace;font-size:12px;height:520px;overflow-y:auto;color:#94a3b8;"></div>
+      </div>
+    </div>
+
+    <!-- ===== 面板设置页面 ===== -->
+    <div id="page-settings" class="page">
+      <div class="section-header">
+        <div class="section-title">⚙️ 面板设置</div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-section">
+          <div class="settings-title"><span class="icon">🔐</span>安全配置</div>
+          <div class="form-row">
+            <label class="form-lbl">面板用户名</label>
+            <input class="form-ctrl" type="text" value="admin">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">面板密码</label>
+            <input class="form-ctrl" type="password" placeholder="留空不修改">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">面板访问端口</label>
+            <input class="form-ctrl" type="number" value="2053">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">访问路径（安全 URL）</label>
+            <input class="form-ctrl" type="text" value="/jimmy-panel/">
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title"><span class="icon">🌐</span>网络配置</div>
+          <div class="form-row">
+            <label class="form-lbl">监听 IP</label>
+            <input class="form-ctrl" type="text" value="0.0.0.0">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">证书文件路径</label>
+            <input class="form-ctrl" type="text" placeholder="/etc/ssl/certs/cert.crt">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">密钥文件路径</label>
+            <input class="form-ctrl" type="text" placeholder="/etc/ssl/private/key.key">
+          </div>
+        </div>
+
+        <div class="settings-section full">
+          <div class="settings-title"><span class="icon">⚙️</span>功能开关</div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-name">自动续签 TLS 证书</div>
+              <div class="switch-desc">到期前 7 天自动申请新证书（需要域名）</div>
+            </div>
+            <label class="toggle-sw">
+              <input type="checkbox" checked>
+              <div class="track"></div>
+              <div class="thumb"></div>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-name">Fail2ban 防暴力破解</div>
+              <div class="switch-desc">连续失败 5 次后封禁 IP</div>
+            </div>
+            <label class="toggle-sw">
+              <input type="checkbox" checked>
+              <div class="track"></div>
+              <div class="thumb"></div>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-name">Telegram Bot 通知</div>
+              <div class="switch-desc">流量超限、用户到期时推送 Bot 消息</div>
+            </div>
+            <label class="toggle-sw">
+              <input type="checkbox">
+              <div class="track"></div>
+              <div class="thumb"></div>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-name">自动更新 GeoIP/GeoSite</div>
+              <div class="switch-desc">每天凌晨 3 点自动更新路由规则文件</div>
+            </div>
+            <label class="toggle-sw">
+              <input type="checkbox" checked>
+              <div class="track"></div>
+              <div class="thumb"></div>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div class="switch-info">
+              <div class="switch-name">订阅服务</div>
+              <div class="switch-desc">开启后用户可通过订阅链接获取节点信息</div>
+            </div>
+            <label class="toggle-sw">
+              <input type="checkbox" checked>
+              <div class="track"></div>
+              <div class="thumb"></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title"><span class="icon">🤖</span>Telegram Bot</div>
+          <div class="form-row">
+            <label class="form-lbl">Bot Token</label>
+            <input class="form-ctrl" type="text" placeholder="1234567890:AABBccdd...">
+          </div>
+          <div class="form-row">
+            <label class="form-lbl">Chat ID</label>
+            <input class="form-ctrl" type="text" placeholder="你的 Telegram Chat ID">
+          </div>
+          <button class="btn btn-success" style="margin-top:4px;" onclick="showNotif('Bot 测试消息已发送','success')">📨 发送测试消息</button>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title"><span class="icon">🗄️</span>数据管理</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn" onclick="showNotif('数据库已备份到 /tmp/backup.db','success')">💾 备份数据库</button>
+            <button class="btn" onclick="showNotif('数据库恢复功能','success')">📥 恢复数据库</button>
+            <button class="btn btn-danger" onclick="if(confirm('确定清空所有流量统计数据？')) showNotif('流量统计已清空','success')">🗑️ 清空流量统计</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ===== 模态框：添加入站 ===== -->
+<div class="modal-overlay" id="modal-addInbound">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ 添加入站节点</div>
+      <div class="modal-close" onclick="closeModal('addInbound')">✕</div>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">节点备注名称</label>
+      <input class="form-ctrl" type="text" id="ib-name" placeholder="例：Hong Kong - VLESS">
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">协议类型</label>
+      <select class="form-ctrl" id="ib-proto" onchange="onProtoChange()">
+        <option value="vmess">VMess</option>
+        <option value="vless">VLESS</option>
+        <option value="trojan">Trojan</option>
+        <option value="shadowsocks">ShadowSocks</option>
+        <option value="wireguard">WireGuard</option>
+        <option value="hysteria2">Hysteria2</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-row">
+        <label class="form-lbl">监听端口</label>
+        <input class="form-ctrl" type="number" id="ib-port" value="10086">
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">流量限制（GB，0=不限）</label>
+        <input class="form-ctrl" type="number" id="ib-traffic" value="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">传输方式</label>
+      <select class="form-ctrl" id="ib-network">
+        <option value="tcp">TCP</option>
+        <option value="ws">WebSocket</option>
+        <option value="grpc">gRPC</option>
+        <option value="h2">HTTP/2</option>
+        <option value="httpupgrade">HTTP Upgrade</option>
+        <option value="xhttp">xHTTP</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">安全层</label>
+      <select class="form-ctrl" id="ib-security">
+        <option value="none">无 (None)</option>
+        <option value="tls">TLS</option>
+        <option value="reality">Reality</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">到期日期（留空不限）</label>
+      <input class="form-ctrl" type="date" id="ib-expire">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('addInbound')">取消</button>
+      <button class="btn btn-primary" onclick="addInbound()">✅ 创建节点</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 模态框：添加用户 ===== -->
+<div class="modal-overlay" id="modal-addUser">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👤 添加客户</div>
+      <div class="modal-close" onclick="closeModal('addUser')">✕</div>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">客户邮箱 / 标识</label>
+      <input class="form-ctrl" type="text" id="usr-email" placeholder="user@example.com">
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">绑定节点</label>
+      <select class="form-ctrl" id="usr-inbound">
+        <!-- 动态填充 -->
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-row">
+        <label class="form-lbl">流量限制（GB，0=不限）</label>
+        <input class="form-ctrl" type="number" id="usr-traffic" value="50">
+      </div>
+      <div class="form-row">
+        <label class="form-lbl">到期日期</label>
+        <input class="form-ctrl" type="date" id="usr-expire">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-lbl">备注</label>
+      <input class="form-ctrl" type="text" id="usr-note" placeholder="客户备注信息">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('addUser')">取消</button>
+      <button class="btn btn-primary" onclick="addUser()">✅ 添加客户</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 模态框：查看二维码 ===== -->
+<div class="modal-overlay" id="modal-qr">
+  <div class="modal" style="max-width:380px;text-align:center;">
+    <div class="modal-header">
+      <div class="modal-title">📱 节点二维码</div>
+      <div class="modal-close" onclick="closeModal('qr')">✕</div>
+    </div>
+    <div id="qrNodeName" style="font-weight:600;margin-bottom:16px;color:var(--primary-light);"></div>
+    <canvas id="qrCanvas" style="border-radius:12px;background:white;padding:12px;width:220px;height:220px;margin:0 auto 16px;display:block;"></canvas>
+    <div id="qrLink" style="font-size:11px;color:var(--text-muted);word-break:break-all;background:var(--surface3);padding:10px;border-radius:8px;margin-bottom:8px;text-align:left;"></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="copyLink()">📋 复制链接</button>
+  </div>
+</div>
+
+<script>
+// ======= 数据模型 =======
+const APP_DATA = {
+  inbounds: [
+    { id:1, name:'香港 - VLESS Reality', proto:'vless',    port:443,   status:'running', clients:3, used:8.2,  total:0,   expire:'2026-12-31', network:'tcp',  security:'reality' },
+    { id:2, name:'新加坡 - VMess WS',    proto:'vmess',   port:10086, status:'running', clients:2, used:15.6, total:50,  expire:'2026-08-01', network:'ws',   security:'tls'     },
+    { id:3, name:'日本 - Trojan TLS',    proto:'trojan',  port:8443,  status:'running', clients:1, used:3.1,  total:20,  expire:'2026-06-30', network:'tcp',  security:'tls'     },
+    { id:4, name:'美国 - Hysteria2',     proto:'hysteria2',port:20001,status:'stopped', clients:0, used:0,    total:100, expire:'2027-01-01', network:'udp',  security:'tls'     },
+    { id:5, name:'国内 - ShadowSocks',   proto:'shadowsocks',port:8388,status:'running',clients:2, used:2.4,  total:30,  expire:'2026-09-15', network:'tcp',  security:'none'    },
+  ],
+  users: [
+    { id:1, email:'alice@example.com',  inbound:1, used:3.2,  total:0,  expire:'2026-12-31', status:'active',  note:'长期用户',  color:'#6366f1' },
+    { id:2, email:'bob@gmail.com',      inbound:2, used:12.1, total:50, expire:'2026-08-01', status:'active',  note:'按月付费',  color:'#a855f7' },
+    { id:3, email:'charlie@corp.com',   inbound:1, used:2.8,  total:0,  expire:'2026-12-31', status:'active',  note:'企业用户',  color:'#06b6d4' },
+    { id:4, email:'diana@test.io',      inbound:3, used:3.1,  total:20, expire:'2026-06-30', status:'expired', note:'',          color:'#f59e0b' },
+    { id:5, email:'evan@mail.com',      inbound:2, used:3.5,  total:50, expire:'2026-08-01', status:'active',  note:'',          color:'#10b981' },
+    { id:6, email:'frank@email.net',    inbound:5, used:1.2,  total:30, expire:'2026-09-15', status:'active',  note:'新用户',    color:'#ef4444' },
+    { id:7, email:'grace@test.com',     inbound:1, used:2.2,  total:0,  expire:'2026-12-31', status:'active',  note:'',          color:'#8b5cf6' },
+    { id:8, email:'henry@example.org',  inbound:5, used:1.2,  total:30, expire:'2026-09-15', status:'warning', note:'流量告急',  color:'#f59e0b' },
+  ]
+};
+
+const protoColors = {
+  vmess:'#6366f1', vless:'#a855f7', trojan:'#f59e0b',
+  shadowsocks:'#06b6d4', wireguard:'#10b981', hysteria2:'#ef4444'
+};
+
+// ======= 页面切换 =======
+function switchPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {
+    dashboard:'📊 系统仪表盘', inbounds:'🔗 入站节点管理', outbounds:'🚀 出站配置',
+    users:'👥 客户管理', traffic:'📈 流量统计', monitor:'🖥️ 系统监控',
+    logs:'📋 系统日志', settings:'⚙️ 面板设置'
+  };
+  document.getElementById('pageTitle').textContent = titles[id] || '';
+  if (id === 'logs') generateLogs();
+  if (id === 'monitor') refreshMonitor();
+}
+
+// ======= 入站节点 =======
+function renderInboundTable(data) {
+  const tbody = document.getElementById('inboundTbl');
+  tbody.innerHTML = data.map(r => {
+    const pct = r.total > 0 ? Math.min(100, (r.used / r.total * 100)).toFixed(0) : 0;
+    const color = pct > 80 ? 'var(--danger)' : pct > 60 ? 'var(--warning)' : 'var(--primary)';
+    return `<tr>
+      <td>
+        <label class="toggle-sw">
+          <input type="checkbox" ${r.status==='running'?'checked':''} onchange="toggleInbound(${r.id}, this.checked)">
+          <div class="track"></div>
+          <div class="thumb"></div>
+        </label>
+      </td>
+      <td><strong>${r.name}</strong></td>
+      <td><span class="proto-tag proto-${r.proto}">${r.proto.toUpperCase()}</span></td>
+      <td>${r.port}</td>
+      <td><span class="badge ${r.status==='running'?'running':'stopped'}">${r.status==='running'?'🟢 运行中':'🔴 已停止'}</span></td>
+      <td>${r.clients} 人</td>
+      <td>
+        <div>${r.used.toFixed(1)} GB ${r.total > 0 ? '/ '+r.total+' GB' : '/ 不限'}</div>
+        ${r.total>0?`<div class="traffic-bar-wrap"><div class="traffic-bar" style="width:${pct}%;background:${color};"></div></div>`:''}
+      </td>
+      <td>${r.expire || '不限'}</td>
+      <td>
+        <div class="action-group">
+          <button class="btn btn-sm" onclick="showQR(${r.id})">📱 QR</button>
+          <button class="btn btn-sm" onclick="editInbound(${r.id})">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="delInbound(${r.id})">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDashboardInbound() {
+  const tbody = document.getElementById('dashboardInboundTbl');
+  tbody.innerHTML = APP_DATA.inbounds.map(r => `<tr>
+    <td><strong>${r.name}</strong></td>
+    <td><span class="proto-tag proto-${r.proto}">${r.proto.toUpperCase()}</span></td>
+    <td>${r.port}</td>
+    <td><span class="badge ${r.status==='running'?'running':'stopped'}">${r.status==='running'?'🟢 运行中':'🔴 已停止'}</span></td>
+    <td>${r.used.toFixed(1)} GB ${r.total?'/ '+r.total+' GB':'/ 不限'}</td>
+    <td>${r.expire||'不限'}</td>
+  </tr>`).join('');
+}
+
+function filterInbounds(q) {
+  const filtered = APP_DATA.inbounds.filter(r =>
+    r.name.toLowerCase().includes(q.toLowerCase()) ||
+    r.proto.includes(q.toLowerCase()) ||
+    r.port.toString().includes(q)
+  );
+  renderInboundTable(filtered);
+}
+function filterInboundProto(p) {
+  const filtered = p ? APP_DATA.inbounds.filter(r => r.proto === p) : APP_DATA.inbounds;
+  renderInboundTable(filtered);
+}
+
+function toggleInbound(id, on) {
+  const r = APP_DATA.inbounds.find(x => x.id===id);
+  if (r) { r.status = on ? 'running' : 'stopped'; }
+  showNotif(`节点已${on?'启用':'停用'}`, on?'success':'error');
+}
+
+function addInbound() {
+  const name = document.getElementById('ib-name').value.trim();
+  if (!name) { showNotif('请填写节点名称','error'); return; }
+  const newId = APP_DATA.inbounds.length + 1;
+  APP_DATA.inbounds.push({
+    id: newId,
+    name, proto: document.getElementById('ib-proto').value,
+    port: parseInt(document.getElementById('ib-port').value),
+    status: 'running', clients: 0,
+    used: 0, total: parseInt(document.getElementById('ib-traffic').value)||0,
+    expire: document.getElementById('ib-expire').value || null,
+    network: document.getElementById('ib-network').value,
+    security: document.getElementById('ib-security').value
+  });
+  closeModal('addInbound');
+  renderInboundTable(APP_DATA.inbounds);
+  updateBadges();
+  showNotif('节点添加成功 🎉','success');
+}
+
+function delInbound(id) {
+  if (!confirm('确定删除此节点？所有绑定的用户将失效。')) return;
+  const idx = APP_DATA.inbounds.findIndex(x => x.id===id);
+  if (idx > -1) APP_DATA.inbounds.splice(idx, 1);
+  renderInboundTable(APP_DATA.inbounds);
+  updateBadges();
+  showNotif('节点已删除','success');
+}
+
+function editInbound(id) {
+  showNotif('编辑功能开发中...','success');
+}
+
+// ======= 用户管理 =======
+function renderUserGrid() {
+  const grid = document.getElementById('userGrid');
+  const inboundMap = {};
+  APP_DATA.inbounds.forEach(i => inboundMap[i.id] = i.name);
+
+  grid.innerHTML = APP_DATA.users.map(u => {
+    const pct = u.total > 0 ? Math.min(100, (u.used / u.total * 100)).toFixed(0) : 0;
+    const statusMap = { active:'running', expired:'stopped', warning:'warning' };
+    const statusLbl = { active:'正常', expired:'已过期', warning:'流量告急' };
+    return `<div class="user-card">
+      <div class="user-card-top">
+        <div class="user-avatar" style="background:linear-gradient(135deg,${u.color},${u.color}88)">
+          ${u.email[0].toUpperCase()}
+        </div>
+        <div>
+          <div class="user-card-name">${u.email}</div>
+          ${u.note?`<div class="user-card-email">${u.note}</div>`:''}
+        </div>
+        <span class="badge ${statusMap[u.status]}" style="margin-left:auto;font-size:10px;">${statusLbl[u.status]}</span>
+      </div>
+      <div class="user-card-meta">
+        <div class="user-meta-row"><span>绑定节点</span><span class="user-meta-val" style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${inboundMap[u.inbound]||'未绑定'}</span></div>
+        <div class="user-meta-row"><span>流量使用</span><span class="user-meta-val">${u.used.toFixed(1)} / ${u.total||'∞'} GB</span></div>
+        ${u.total>0?`<div class="traffic-bar-wrap"><div class="traffic-bar" style="width:${pct}%;"></div></div>`:''}
+        <div class="user-meta-row"><span>到期时间</span><span class="user-meta-val">${u.expire||'永久'}</span></div>
+      </div>
+      <div class="user-card-actions">
+        <button class="btn btn-sm" onclick="resetUserTraffic(${u.id})">🔄 重置</button>
+        <button class="btn btn-sm" onclick="renewUser(${u.id})">📅 续期</button>
+        <button class="btn btn-sm btn-danger" onclick="delUser(${u.id})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // 填充添加用户模态框的下拉
+  const sel = document.getElementById('usr-inbound');
+  sel.innerHTML = APP_DATA.inbounds.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+}
+
+function addUser() {
+  const email = document.getElementById('usr-email').value.trim();
+  if (!email) { showNotif('请填写客户邮箱','error'); return; }
+  APP_DATA.users.push({
+    id: APP_DATA.users.length+1, email,
+    inbound: parseInt(document.getElementById('usr-inbound').value),
+    used: 0, total: parseInt(document.getElementById('usr-traffic').value)||0,
+    expire: document.getElementById('usr-expire').value || null,
+    status: 'active', note: document.getElementById('usr-note').value,
+    color: '#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')
+  });
+  closeModal('addUser');
+  renderUserGrid();
+  updateBadges();
+  showNotif('客户添加成功','success');
+}
+
+function delUser(id) {
+  if (!confirm('确定删除此客户？')) return;
+  const idx = APP_DATA.users.findIndex(x => x.id===id);
+  if (idx>-1) APP_DATA.users.splice(idx,1);
+  renderUserGrid();
+  updateBadges();
+  showNotif('客户已删除','success');
+}
+
+function resetUserTraffic(id) {
+  const u = APP_DATA.users.find(x=>x.id===id);
+  if (u) { u.used=0; u.status='active'; }
+  renderUserGrid();
+  showNotif('流量已重置','success');
+}
+
+function renewUser(id) {
+  const u = APP_DATA.users.find(x=>x.id===id);
+  if (u) {
+    const d = new Date(u.expire || new Date());
+    d.setMonth(d.getMonth()+1);
+    u.expire = d.toISOString().split('T')[0];
+    u.status = 'active';
+  }
+  renderUserGrid();
+  showNotif('已续期 1 个月','success');
+}
+
+// ======= 流量排行 =======
+function renderTrafficRank() {
+  const sorted = [...APP_DATA.users].sort((a,b) => (a.used+0)-(b.used+0)).reverse();
+  const total = sorted.reduce((s,u)=>s+u.used,0);
+  const tbody = document.getElementById('trafficRankTbl');
+  const medals = ['🥇','🥈','🥉'];
+  tbody.innerHTML = sorted.map((u,i) => `<tr>
+    <td>${medals[i]||i+1}</td>
+    <td>${u.email}</td>
+    <td>${(u.used*0.3).toFixed(1)} GB</td>
+    <td>${(u.used*0.7).toFixed(1)} GB</td>
+    <td><strong>${u.used.toFixed(1)} GB</strong></td>
+    <td>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="traffic-bar-wrap" style="width:80px;margin:0;"><div class="traffic-bar" style="width:${total?((u.used/total)*100).toFixed(0):0}%;"></div></div>
+        <span style="font-size:12px;color:var(--text-muted);">${total?((u.used/total)*100).toFixed(1):0}%</span>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+// ======= 协议分布 =======
+function renderProtocolDist() {
+  const counts = {};
+  APP_DATA.inbounds.forEach(i => { counts[i.proto] = (counts[i.proto]||0)+1; });
+  const total = APP_DATA.inbounds.length;
+  const el = document.getElementById('protocolList');
+  el.innerHTML = Object.entries(counts).map(([proto,cnt]) => {
+    const pct = Math.round(cnt/total*100);
+    return `<div class="protocol-item">
+      <div class="protocol-dot" style="background:${protoColors[proto]||'#6366f1'}"></div>
+      <span class="protocol-name">${proto.toUpperCase()}</span>
+      <div class="protocol-bar-wrap"><div class="protocol-bar" style="width:${pct}%;background:${protoColors[proto]||'#6366f1'};"></div></div>
+      <span class="protocol-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ======= 二维码 =======
+function showQR(id) {
+  const r = APP_DATA.inbounds.find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('qrNodeName').textContent = r.name;
+  const link = genLink(r);
+  document.getElementById('qrLink').textContent = link;
+  window._currentLink = link;
+  // 简易二维码
+  drawQR(link);
+  openModal('qr');
+}
+
+function genLink(r) {
+  const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const v = Math.random()*16|0; return (c==='x'?v:(v&0x3|0x8)).toString(16);
+  });
+  const host = 'example.jimmy.server';
+  if (r.proto==='vless') return `vless://${uuid}@${host}:${r.port}?type=${r.network}&security=${r.security}#${encodeURIComponent(r.name)}`;
+  if (r.proto==='vmess') {
+    const cfg = btoa(JSON.stringify({v:'2',ps:r.name,add:host,port:r.port.toString(),id:uuid,net:r.network,tls:r.security==='tls'?'tls':''}));
+    return `vmess://${cfg}`;
+  }
+  if (r.proto==='trojan') return `trojan://${uuid}@${host}:${r.port}?security=${r.security}#${encodeURIComponent(r.name)}`;
+  if (r.proto==='shadowsocks') return `ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@${host}:${r.port}#${encodeURIComponent(r.name)}`;
+  return `${r.proto}://...@${host}:${r.port}#${encodeURIComponent(r.name)}`;
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window._currentLink||'').then(()=>showNotif('链接已复制','success'));
+}
+
+function drawQR(text) {
+  const canvas = document.getElementById('qrCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 220; canvas.height = 220;
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0,0,220,220);
+  // 简化的QR样式提示
+  ctx.fillStyle = '#1a1a2e';
+  ctx.font = '13px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('📱 扫码导入节点', 110, 110);
+  ctx.font = '11px monospace';
+  ctx.fillStyle = '#6366f1';
+  ctx.fillText('(请使用客户端扫码)', 110, 130);
+  // 装饰
+  for (let i=0;i<5;i++) for (let j=0;j<5;j++) {
+    if (Math.random()>0.5) { ctx.fillStyle='#6366f1'; ctx.fillRect(10+i*8,10+j*8,6,6); }
+  }
+}
+
+// ======= 图表 =======
+function drawTrafficChart(canvasId, height=140) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.parentElement.offsetWidth || 500;
+  canvas.height = height;
+  const W = canvas.width, H = canvas.height;
+
+  const data = [8.2,11.5,9.8,14.3,12.6,16.1,12.6];
+  const data2 = [2.1,3.8,2.9,4.2,3.8,5.2,3.2];
+  const days = ['周一','周二','周三','周四','周五','周六','今天'];
+  const maxV = Math.max(...data)*1.2;
+  const padL=30, padR=10, padT=10, padB=24;
+  const w = (W-padL-padR)/(data.length-1);
+
+  ctx.clearRect(0,0,W,H);
+
+  // 网格
+  for (let i=0;i<4;i++) {
+    const y = padT + (H-padT-padB)*i/3;
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+  }
+
+  // 下行区域
+  ctx.beginPath();
+  data.forEach((v,i) => {
+    const x = padL+i*w, y = padT+(H-padT-padB)*(1-v/maxV);
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  ctx.lineTo(padL+(data.length-1)*w, H-padB);
+  ctx.lineTo(padL, H-padB);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0,padT,0,H);
+  grad.addColorStop(0,'rgba(99,102,241,0.4)');
+  grad.addColorStop(1,'rgba(99,102,241,0)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // 下行线
+  ctx.beginPath();
+  data.forEach((v,i) => {
+    const x=padL+i*w, y=padT+(H-padT-padB)*(1-v/maxV);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle='#6366f1'; ctx.lineWidth=2; ctx.stroke();
+
+  // 上行线
+  ctx.beginPath();
+  data2.forEach((v,i) => {
+    const x=padL+i*w, y=padT+(H-padT-padB)*(1-v/maxV);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle='#a855f7'; ctx.lineWidth=2; ctx.setLineDash([5,3]); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // X轴标签
+  ctx.fillStyle='rgba(148,163,184,0.7)';
+  ctx.font='10px PingFang SC, sans-serif';
+  ctx.textAlign='center';
+  days.forEach((d,i) => ctx.fillText(d, padL+i*w, H-6));
+
+  // 图例
+  ctx.fillStyle='#6366f1'; ctx.fillRect(W-80,6,12,4);
+  ctx.fillStyle='rgba(148,163,184,0.8)'; ctx.font='10px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('下行',W-64,11);
+  ctx.fillStyle='#a855f7'; ctx.fillRect(W-80,18,12,4);
+  ctx.fillText('上行',W-64,23);
+}
+
+// 环形仪表
+function drawGauge(canvasId, pct, color) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const cx=W/2, cy=H*0.85, r=H*0.75;
+  const startA = Math.PI, endA = 2*Math.PI;
+  const curA = startA + (endA-startA)*pct/100;
+
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,endA);
+  ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=14; ctx.lineCap='round'; ctx.stroke();
+
+  const g = ctx.createLinearGradient(cx-r,0,cx+r,0);
+  g.addColorStop(0, color+'88'); g.addColorStop(1, color);
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,curA);
+  ctx.strokeStyle=g; ctx.lineWidth=14; ctx.stroke();
+}
+
+// 网络实时图
+function drawNetChart() {
+  const canvas = document.getElementById('netChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.parentElement.offsetWidth||500;
+  canvas.height = 160;
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const pts = 30;
+  const upData = Array.from({length:pts},()=>Math.random()*40+5);
+  const downData = Array.from({length:pts},()=>Math.random()*100+20);
+  const maxV = Math.max(...downData)*1.2;
+  const pad=10, w=(W-pad*2)/(pts-1);
+
+  [[downData,'rgba(99,102,241,0.3)','#6366f1'],[upData,'rgba(168,85,247,0.2)','#a855f7']].forEach(([d,fill,stroke])=>{
+    ctx.beginPath();
+    d.forEach((v,i)=>{ const x=pad+i*w,y=H-pad-(H-pad*2)*(v/maxV); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.lineTo(pad+(pts-1)*w,H-pad); ctx.lineTo(pad,H-pad); ctx.closePath();
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.beginPath();
+    d.forEach((v,i)=>{ const x=pad+i*w,y=H-pad-(H-pad*2)*(v/maxV); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.strokeStyle=stroke; ctx.lineWidth=1.5; ctx.stroke();
+  });
+}
+
+// ======= 日志生成 =======
+function generateLogs() {
+  const box = document.getElementById('logBox');
+  const types = ['INFO','WARN','ERROR','DEBUG'];
+  const colors = { INFO:'#34d399', WARN:'#fbbf24', ERROR:'#f87171', DEBUG:'#94a3b8' };
+  const messages = [
+    'Xray Core started [v24.11.2]',
+    'user alice@example.com connected from 192.168.1.100',
+    'VMESS connection established port:10086',
+    'VLESS REALITY handshake success',
+    'Fail2ban: blocked 185.220.101.x (5 failed attempts)',
+    'Traffic limit warning: bob@gmail.com used 85% of quota',
+    'Certificate auto-renewed for example.jimmy.server',
+    'GeoIP database updated successfully',
+    'Trojan connection closed: charlie@corp.com',
+    'ShadowSocks new client connected',
+  ];
+  let html = '';
+  for (let i=0;i<60;i++) {
+    const now = new Date(Date.now() - i*30000);
+    const ts = now.toLocaleString('zh-CN');
+    const type = types[Math.floor(Math.random()*types.length)];
+    const msg = messages[Math.floor(Math.random()*messages.length)];
+    html += `<div style="margin-bottom:4px;"><span style="color:#475569;">[${ts}]</span> <span style="color:${colors[type]};font-weight:600;">[${type}]</span> <span>${msg}</span></div>\n`;
+  }
+  box.innerHTML = html;
+  box.scrollTop = 0;
+}
+
+// ======= 系统监控 =======
+function refreshMonitor() {
+  const cpu = Math.floor(Math.random()*40+15);
+  const mem = Math.floor(Math.random()*30+45);
+  document.getElementById('cpuVal').textContent = cpu+'%';
+  document.getElementById('memVal').textContent = mem+'%';
+  drawGauge('cpuGauge', cpu, '#6366f1');
+  drawGauge('memGauge', mem, '#a855f7');
+  const up = (Math.random()*20+5).toFixed(1);
+  const down = (Math.random()*80+20).toFixed(1);
+  document.getElementById('netRate').textContent = `⬆️ ${up} MB/s  ⬇️ ${down} MB/s`;
+  drawNetChart();
+}
+
+// ======= 模态框 =======
+function openModal(id) {
+  document.getElementById('modal-'+id).classList.add('show');
+}
+function closeModal(id) {
+  document.getElementById('modal-'+id).classList.remove('show');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+
+// ======= 通知 =======
+function showNotif(msg, type='success') {
+  const el = document.createElement('div');
+  el.className = 'notif '+type;
+  el.innerHTML = `<span>${type==='success'?'✅':'❌'}</span><span>${msg}</span>`;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.transform='translateX(120%)'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 2500);
+}
+
+// ======= 徽章更新 =======
+function updateBadges() {
+  document.getElementById('inboundBadge').textContent = APP_DATA.inbounds.filter(x=>x.status==='running').length;
+  document.getElementById('userBadge').textContent = APP_DATA.users.length;
+}
+
+// ======= 设置 =======
+function saveSettings() { showNotif('设置已保存','success'); }
+function refreshData() { showNotif('数据已刷新','success'); renderInboundTable(APP_DATA.inbounds); renderUserGrid(); }
+function setTrafficRange(r) { showNotif('已切换至'+{today:'今日',['7d']:'7天',['30d']:'30天'}[r]+'视图','success'); }
+function logout() { if(confirm('确定要退出登录？')) { localStorage.removeItem('jimmy_panel_logged'); window.location.href='login.html'; } }
+
+// ======= 初始化 =======
+window.addEventListener('load', () => {
+  localStorage.setItem('jimmy_panel_logged','1');
+  renderInboundTable(APP_DATA.inbounds);
+  renderDashboardInbound();
+  renderProtocolDist();
+  renderUserGrid();
+  renderTrafficRank();
+  updateBadges();
+  drawTrafficChart('trafficChart',140);
+  drawTrafficChart('trafficDetailChart',220);
+  drawGauge('cpuGauge',32,'#6366f1');
+  drawGauge('memGauge',58,'#a855f7');
+});
+
+window.addEventListener('resize', () => {
+  drawTrafficChart('trafficChart',140);
+  drawTrafficChart('trafficDetailChart',220);
+  drawNetChart();
+});
+</script>
+</body>
+</html>
